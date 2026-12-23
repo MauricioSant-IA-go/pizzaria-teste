@@ -11,7 +11,8 @@ const NOME_PIZZARIA = "Pizzaria SUA PIZZA";
 const CARDAPIO = [
   {
     id: "marinara",
-    foto: "https://images.pexels.com/photos/34775818/pexels-photo-34775818.jpeg?auto=compress&cs=tinysrgb&w=800",
+    foto: "https://images.pexels.com/photos/19260727/pexels-photo-19260727.jpeg?auto=compress&cs=tinysrgb&w=800",
+    fotoPos: "76% 35%",
     nome: "Marinara",
     categoria: "Tradicionais",
     desc: "A mais antiga de Nápoles. Sem queijo: tomate, alho e azeite bom.",
@@ -157,6 +158,7 @@ function buildPizzaDisc(item) {
     img.alt = item.nome;
     img.loading = "lazy";
     img.className = "pizza-foto";
+    if (item.fotoPos) img.style.objectPosition = item.fotoPos;
     div.appendChild(img);
     return div;
   }
