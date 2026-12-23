@@ -275,7 +275,7 @@ ul{list-style:none;}
 .size-option.selected{border-color:var(--accent);background:rgba(228,87,46,0.12);}
 
 .detail-actions{
-  display:flex;align-items:center;gap:0.7rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:0.7rem;
   margin-top:1.3rem;
 }
 .qty-control{
@@ -283,13 +283,19 @@ ul{list-style:none;}
   background:var(--bg-soft);
   border-radius:999px;
   padding:0.25rem 0.4rem;
+  flex-shrink:0;
 }
 .qty-control button{
   width:30px;height:30px;border-radius:50%;
   border:none;background:var(--line);color:var(--text);
   font-size:1.1rem;cursor:pointer;
 }
-.add-to-order{flex:1;}
+.add-to-order{
+  flex:1 1 180px;
+  white-space:nowrap;
+  font-size:0.88rem;
+  padding:0.85rem 1.2rem;
+}
 
 @media(min-width:620px){
   .detail-view{grid-template-columns:1.1fr 1.3fr;}
