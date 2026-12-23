@@ -80,7 +80,6 @@ const BEBIDAS = [
 
 // ===== ESTADO =====
 let wheelIndex = 0;
-let expandedId = null;
 let detailSize = TAMANHOS[0].id;
 let detailQty = 1;
 let cart = {}; // chave: `${id}__${sizeId}` -> { item, size, qty }
@@ -142,7 +141,7 @@ function buildPizzaDisc(item) {
 // ===== RODA (WHEEL) =====
 const wheelTrack = document.getElementById("wheelTrack");
 const wheelPlate = document.getElementById("wheelPlate");
-const wheelBasicInfo = document.getElementById("wheelBasicInfo");
+const wheelInfo = document.getElementById("wheelInfo");
 const carDots = document.getElementById("carDots");
 
 // a mesa de madeira gira de verdade por baixo das pizzas, como a mesa giratória do vídeo.
@@ -156,8 +155,8 @@ function spinPlateTo(newIndex, oldIndex) {
 }
 
 // Mostra só a pizza atual, em cima da mesa. Ao trocar (dir=1 próxima,
-// dir=-1 anterior), a pizza velha desliza pra um lado e some, a nova entra
-// do lado oposto — como se a mesa tivesse girado e trazido a próxima pizza.
+// dir=-1 anterior), a pizza velha encolhe e desliza pra um canto enquanto
+// some, a nova entra maior do canto oposto — como no vídeo de referência.
 function renderPizzaSwap(dir) {
   const item = CARDAPIO[wheelIndex];
   const outgoing = wheelTrack.querySelector(".wheel-pizza");
@@ -165,19 +164,18 @@ function renderPizzaSwap(dir) {
   const wrap = document.createElement("div");
   wrap.className = "wheel-pizza";
   wrap.appendChild(buildPizzaDisc(item));
-  wrap.querySelector(".pizza-disc").addEventListener("click", () => openDetail(item.id));
 
   if (!outgoing || !dir) {
-    // primeira renderização (ou popup reabrindo a mesma pizza): sem animação
+    // primeira renderização: sem animação
     wheelTrack.innerHTML = "";
-    wrap.style.transform = "translateX(0) scale(1)";
+    wrap.style.transform = "translate(0,0) scale(1)";
     wrap.style.opacity = "1";
     wheelTrack.appendChild(wrap);
     return;
   }
 
-  // nova pizza entra do lado pro qual a mesa está girando
-  wrap.style.transform = `translateX(${dir > 0 ? 170 : -170}px) scale(0.8)`;
+  // a pizza nova entra maior, de um canto na diagonal (como a mesa "girando")
+  wrap.style.transform = `translate(${dir > 0 ? 60 : -60}px, ${dir > 0 ? -45 : 45}px) scale(0.55)`;
   wrap.style.opacity = "0";
   wrap.style.zIndex = "5";
   wheelTrack.appendChild(wrap);
@@ -186,97 +184,33 @@ function renderPizzaSwap(dir) {
   void wrap.offsetWidth;
 
   outgoing.style.zIndex = "1";
-  outgoing.style.transform = `translateX(${dir > 0 ? -170 : 170}px) scale(0.8)`;
+  outgoing.style.transform = `translate(${dir > 0 ? -60 : 60}px, ${dir > 0 ? 45 : -45}px) scale(0.55)`;
   outgoing.style.opacity = "0";
 
   requestAnimationFrame(() => {
-    wrap.style.transform = "translateX(0) scale(1)";
+    wrap.style.transform = "translate(0,0) scale(1)";
     wrap.style.opacity = "1";
   });
 
   setTimeout(() => outgoing.remove(), 480);
 }
 
-function renderWheel(dir) {
-  renderPizzaSwap(dir);
-
-  const atual = CARDAPIO[wheelIndex];
-  wheelBasicInfo.innerHTML = `
-    <div class="pizza-name">${atual.nome}</div>
-    <div class="pizza-desc">${atual.desc}</div>
-    <span class="pizza-price">${fmt(atual.precoBase)}</span>
-    <button class="btn btn-accent" id="verPedirBtn">Ver e pedir</button>
-  `;
-  document.getElementById("verPedirBtn").addEventListener("click", () => openDetail(atual.id));
-
-  carDots.innerHTML = CARDAPIO.map((_, i) =>
-    `<span class="car-dot ${i === wheelIndex ? "active" : ""}"></span>`
-  ).join("");
-}
-
-function goTo(i, dir) {
-  if (expandedId) closeDetail();
-  const novo = (i + CARDAPIO.length) % CARDAPIO.length;
-  if (dir === undefined) {
-    let step = novo - wheelIndex;
-    if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
-    if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
-    dir = step >= 0 ? 1 : -1;
-  }
-  spinPlateTo(novo, wheelIndex);
-  wheelIndex = novo;
-  renderWheel(dir);
-}
-
-document.getElementById("prevBtn").addEventListener("click", () => goTo(wheelIndex - 1, -1));
-document.getElementById("nextBtn").addEventListener("click", () => goTo(wheelIndex + 1, 1));
-
-// swipe no celular
-let touchStartX = 0;
-document.getElementById("wheelView").addEventListener("touchstart", (e) => touchStartX = e.touches[0].clientX);
-document.getElementById("wheelView").addEventListener("touchend", (e) => {
-  const diff = e.changedTouches[0].clientX - touchStartX;
-  if (diff > 40) goTo(wheelIndex - 1, -1);
-  if (diff < -40) goTo(wheelIndex + 1, 1);
-});
-
-// ===== POP-UP (toque na pizza) — aparece ao lado da imagem, sem trocar de tela =====
-const wheelCard = document.getElementById("wheelCard");
-const pizzaPopup = document.getElementById("pizzaPopup");
-
-function openDetail(id) {
-  expandedId = id;
-  const idx = CARDAPIO.findIndex(p => p.id === id);
-  wheelIndex = idx;
-
-  const existing = Object.values(cart).find(e => e.item.id === id);
+// ===== PAINEL FIXO DE INFORMAÇÕES (sempre visível, como no vídeo) =====
+function renderInfo() {
+  const item = CARDAPIO[wheelIndex];
+  const existing = Object.values(cart).find(e => e.item.id === item.id);
   detailSize = existing ? existing.size.id : TAMANHOS[0].id;
   detailQty = existing ? existing.qty : 1;
-
-  renderWheel();
-  renderDetail();
-  wheelCard.classList.add("popup-open");
-  pizzaPopup.classList.add("visible");
+  renderInfoContent();
 }
 
-function closeDetail() {
-  expandedId = null;
-  wheelCard.classList.remove("popup-open");
-  pizzaPopup.classList.remove("visible");
-}
-
-function renderDetail() {
-  const item = CARDAPIO.find(p => p.id === expandedId);
-  const idx = CARDAPIO.findIndex(p => p.id === expandedId);
-
+function renderInfoContent() {
+  const item = CARDAPIO[wheelIndex];
   const tamanhoAtual = TAMANHOS.find(t => t.id === detailSize);
   const precoUnit = item.precoBase + tamanhoAtual.delta;
 
-  pizzaPopup.innerHTML = `
-    <div class="popup-head">
-      <div class="detail-counter">${String(idx + 1).padStart(2, "0")} / ${String(CARDAPIO.length).padStart(2, "0")}</div>
-      <button class="detail-close" id="detailCloseBtn">✕</button>
-    </div>
+  wheelInfo.innerHTML = `
+    <div class="detail-counter">${String(wheelIndex + 1).padStart(2, "0")} / ${String(CARDAPIO.length).padStart(2, "0")}</div>
     <h3>${item.nome}</h3>
     <p class="detail-desc">${item.desc}</p>
 
@@ -305,32 +239,63 @@ function renderDetail() {
     </div>
   `;
 
-  pizzaPopup.querySelector("#detailCloseBtn").addEventListener("click", closeDetail);
-
-  pizzaPopup.querySelectorAll(".size-option").forEach(el => {
+  wheelInfo.querySelectorAll(".size-option").forEach(el => {
     el.addEventListener("click", () => {
       detailSize = el.dataset.size;
-      renderDetail();
+      renderInfoContent();
     });
   });
 
-  pizzaPopup.querySelector("#qtyMinus").addEventListener("click", () => {
+  wheelInfo.querySelector("#qtyMinus").addEventListener("click", () => {
     detailQty = Math.max(1, detailQty - 1);
-    renderDetail();
+    renderInfoContent();
   });
-  pizzaPopup.querySelector("#qtyPlus").addEventListener("click", () => {
+  wheelInfo.querySelector("#qtyPlus").addEventListener("click", () => {
     detailQty = Math.min(20, detailQty + 1);
-    renderDetail();
+    renderInfoContent();
   });
 
-  pizzaPopup.querySelector("#addToCart").addEventListener("click", () => {
+  wheelInfo.querySelector("#addToCart").addEventListener("click", () => {
     const key = `${item.id}__${detailSize}`;
     cart[key] = { item, size: tamanhoAtual, qty: detailQty };
     updateCartBar();
     showToast(`${item.nome} ${tamanhoAtual.label.split(" · ")[0].toLowerCase()} adicionada ao pedido`);
-    closeDetail();
   });
 }
+
+function renderWheel(dir) {
+  renderPizzaSwap(dir);
+  renderInfo();
+
+  carDots.innerHTML = CARDAPIO.map((_, i) =>
+    `<span class="car-dot ${i === wheelIndex ? "active" : ""}"></span>`
+  ).join("");
+}
+
+function goTo(i, dir) {
+  const novo = (i + CARDAPIO.length) % CARDAPIO.length;
+  if (dir === undefined) {
+    let step = novo - wheelIndex;
+    if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
+    if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
+    dir = step >= 0 ? 1 : -1;
+  }
+  spinPlateTo(novo, wheelIndex);
+  wheelIndex = novo;
+  renderWheel(dir);
+}
+
+document.getElementById("prevBtn").addEventListener("click", () => goTo(wheelIndex - 1, -1));
+document.getElementById("nextBtn").addEventListener("click", () => goTo(wheelIndex + 1, 1));
+
+// swipe no celular
+let touchStartX = 0;
+document.getElementById("wheelView").addEventListener("touchstart", (e) => touchStartX = e.touches[0].clientX);
+document.getElementById("wheelView").addEventListener("touchend", (e) => {
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (diff > 40) goTo(wheelIndex - 1, -1);
+  if (diff < -40) goTo(wheelIndex + 1, 1);
+});
 
 // ===== TOAST =====
 const toastEl = document.getElementById("toast");

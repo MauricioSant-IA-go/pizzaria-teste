@@ -29,26 +29,24 @@
 
   <div class="wheel-card" id="wheelCard">
 
-    <!-- ===== VISÃO ROTATIVA (roda) ===== -->
+    <!-- ===== PAINEL FIXO (sempre visível, como no vídeo de referência) ===== -->
+    <div class="wheel-info" id="wheelInfo"></div>
+
+    <!-- ===== VISÃO ROTATIVA (mesa + pizza) ===== -->
     <div class="wheel-view" id="wheelView">
       <button class="car-arrow car-prev" id="prevBtn" aria-label="Pizza anterior">‹</button>
 
       <div class="wheel-stage">
         <div class="wheel-plate" id="wheelPlate" aria-hidden="true"></div>
         <div class="wheel-track" id="wheelTrack"></div>
+        <div class="wheel-hint">Gire a carta</div>
+        <div class="car-dots" id="carDots"></div>
       </div>
 
       <button class="car-arrow car-next" id="nextBtn" aria-label="Próxima pizza">›</button>
-
-      <!-- ===== POP-UP (toque na pizza) — aparece ao lado da imagem ===== -->
-      <div class="pizza-popup" id="pizzaPopup"></div>
     </div>
 
-    <div class="wheel-basic-info" id="wheelBasicInfo"></div>
-
   </div>
-
-  <div class="car-dots" id="carDots"></div>
 </section>
 
 <section class="forno" id="sobre">
