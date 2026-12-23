@@ -22,12 +22,10 @@
     <a href="#sobre">Forno</a>
     <a href="#reservas">Reservas</a>
   </nav>
-  <a href="#carta" class="btn btn-accent nav-cta">Ver carta</a>
 </header>
 
 <section id="carta" class="carta">
-  <h2 class="section-title">A carta gira</h2>
-  <p class="section-sub" id="carHint">Deslize ou use as setas. Toque na pizza para ver ingredientes, alergênicos e tamanho.</p>
+  <h2 class="section-title">Escolha sua favorita</h2>
 
   <div class="wheel-card" id="wheelCard">
 
@@ -41,15 +39,12 @@
       </div>
 
       <button class="car-arrow car-next" id="nextBtn" aria-label="Próxima pizza">›</button>
+
+      <!-- ===== POP-UP (toque na pizza) — aparece ao lado da imagem ===== -->
+      <div class="pizza-popup" id="pizzaPopup"></div>
     </div>
 
     <div class="wheel-basic-info" id="wheelBasicInfo"></div>
-
-    <!-- ===== VISÃO EXPANDIDA (toque na pizza) ===== -->
-    <div class="detail-view" id="detailView">
-      <div class="detail-visual" id="detailVisual"></div>
-      <div class="detail-panel" id="detailPanel"></div>
-    </div>
 
   </div>
 

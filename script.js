@@ -144,7 +144,6 @@ const wheelTrack = document.getElementById("wheelTrack");
 const wheelPlate = document.getElementById("wheelPlate");
 const wheelBasicInfo = document.getElementById("wheelBasicInfo");
 const carDots = document.getElementById("carDots");
-const carHint = document.getElementById("carHint");
 
 // a mesa de madeira gira de verdade por baixo das pizzas, como a mesa giratória do vídeo.
 let plateRotation = 0;
@@ -203,6 +202,7 @@ function renderWheel() {
 }
 
 function goTo(i) {
+  if (expandedId) closeDetail();
   const novo = (i + CARDAPIO.length) % CARDAPIO.length;
   spinPlateTo(novo, wheelIndex);
   wheelIndex = novo;
@@ -221,10 +221,9 @@ document.getElementById("wheelView").addEventListener("touchend", (e) => {
   if (diff < -40) goTo(wheelIndex + 1);
 });
 
-// ===== VISÃO EXPANDIDA (toque na pizza) =====
+// ===== POP-UP (toque na pizza) — aparece ao lado da imagem, sem trocar de tela =====
 const wheelCard = document.getElementById("wheelCard");
-const detailVisual = document.getElementById("detailVisual");
-const detailPanel = document.getElementById("detailPanel");
+const pizzaPopup = document.getElementById("pizzaPopup");
 
 function openDetail(id) {
   expandedId = id;
@@ -235,31 +234,30 @@ function openDetail(id) {
   detailSize = existing ? existing.size.id : TAMANHOS[0].id;
   detailQty = existing ? existing.qty : 1;
 
+  renderWheel();
   renderDetail();
-  wheelCard.classList.add("expanded");
-  carHint.textContent = "Escolha o tamanho e adicione ao pedido.";
+  wheelCard.classList.add("popup-open");
+  pizzaPopup.classList.add("visible");
 }
 
 function closeDetail() {
   expandedId = null;
-  wheelCard.classList.remove("expanded");
-  carHint.textContent = "Deslize ou use as setas. Toque na pizza para ver ingredientes, alergênicos e tamanho.";
-  renderWheel();
+  wheelCard.classList.remove("popup-open");
+  pizzaPopup.classList.remove("visible");
 }
 
 function renderDetail() {
   const item = CARDAPIO.find(p => p.id === expandedId);
   const idx = CARDAPIO.findIndex(p => p.id === expandedId);
 
-  detailVisual.innerHTML = "";
-  detailVisual.appendChild(buildPizzaDisc(item));
-
   const tamanhoAtual = TAMANHOS.find(t => t.id === detailSize);
   const precoUnit = item.precoBase + tamanhoAtual.delta;
 
-  detailPanel.innerHTML = `
-    <button class="detail-close" id="detailCloseBtn">✕</button>
-    <div class="detail-counter">${String(idx + 1).padStart(2, "0")} / ${String(CARDAPIO.length).padStart(2, "0")}</div>
+  pizzaPopup.innerHTML = `
+    <div class="popup-head">
+      <div class="detail-counter">${String(idx + 1).padStart(2, "0")} / ${String(CARDAPIO.length).padStart(2, "0")}</div>
+      <button class="detail-close" id="detailCloseBtn">✕</button>
+    </div>
     <h3>${item.nome}</h3>
     <p class="detail-desc">${item.desc}</p>
 
@@ -288,25 +286,25 @@ function renderDetail() {
     </div>
   `;
 
-  detailPanel.querySelector("#detailCloseBtn").addEventListener("click", closeDetail);
+  pizzaPopup.querySelector("#detailCloseBtn").addEventListener("click", closeDetail);
 
-  detailPanel.querySelectorAll(".size-option").forEach(el => {
+  pizzaPopup.querySelectorAll(".size-option").forEach(el => {
     el.addEventListener("click", () => {
       detailSize = el.dataset.size;
       renderDetail();
     });
   });
 
-  detailPanel.querySelector("#qtyMinus").addEventListener("click", () => {
+  pizzaPopup.querySelector("#qtyMinus").addEventListener("click", () => {
     detailQty = Math.max(1, detailQty - 1);
     renderDetail();
   });
-  detailPanel.querySelector("#qtyPlus").addEventListener("click", () => {
+  pizzaPopup.querySelector("#qtyPlus").addEventListener("click", () => {
     detailQty = Math.min(20, detailQty + 1);
     renderDetail();
   });
 
-  detailPanel.querySelector("#addToCart").addEventListener("click", () => {
+  pizzaPopup.querySelector("#addToCart").addEventListener("click", () => {
     const key = `${item.id}__${detailSize}`;
     cart[key] = { item, size: tamanhoAtual, qty: detailQty };
     updateCartBar();
