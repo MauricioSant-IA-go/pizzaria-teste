@@ -19,7 +19,7 @@
   </div>
   <nav class="main-nav">
     <a href="#carta">Carta</a>
-    <a href="#sobre">Sobre</a>
+    <a href="#sobre">Forno</a>
     <a href="#reservas">Reservas</a>
   </nav>
   <a href="#carta" class="btn btn-accent nav-cta">Ver carta</a>
@@ -28,49 +28,68 @@
 <section class="hero">
   <span class="tag-example">PIZZARIA DE EXEMPLO</span>
   <h1>Sua carta <span class="hl">não é mais</span> um PDF que ninguém abre.</h1>
-  <p>Deslize, toque em cada pizza, veja ingredientes e alergênicos, monte o pedido e envie direto pelo WhatsApp — sem baixar nada.</p>
+  <p>A carta gira, você toca na pizza, vê os ingredientes e alergênicos, escolhe o tamanho e manda o pedido direto pro WhatsApp — sem baixar nada.</p>
   <a href="#carta" class="btn btn-accent btn-lg">Girar a carta ↓</a>
 </section>
 
 <section id="carta" class="carta">
   <h2 class="section-title">A carta gira</h2>
-  <p class="section-sub">Deslize para o lado ou use as setas. Toque na pizza para ver detalhes.</p>
+  <p class="section-sub" id="carHint">Deslize ou use as setas. Toque na pizza para ver ingredientes, alergênicos e tamanho.</p>
 
-  <div class="carousel" id="carousel">
-    <button class="car-arrow car-prev" id="prevBtn" aria-label="Pizza anterior">‹</button>
-    <div class="car-track" id="carTrack"></div>
-    <button class="car-arrow car-next" id="nextBtn" aria-label="Próxima pizza">›</button>
+  <div class="wheel-card" id="wheelCard">
+
+    <!-- ===== VISÃO ROTATIVA (roda) ===== -->
+    <div class="wheel-view" id="wheelView">
+      <button class="car-arrow car-prev" id="prevBtn" aria-label="Pizza anterior">‹</button>
+
+      <div class="wheel-stage">
+        <div class="wheel-plate" aria-hidden="true"></div>
+        <div class="wheel-track" id="wheelTrack"></div>
+      </div>
+
+      <button class="car-arrow car-next" id="nextBtn" aria-label="Próxima pizza">›</button>
+    </div>
+
+    <div class="wheel-basic-info" id="wheelBasicInfo"></div>
+
+    <!-- ===== VISÃO EXPANDIDA (toque na pizza) ===== -->
+    <div class="detail-view" id="detailView">
+      <div class="detail-visual" id="detailVisual"></div>
+      <div class="detail-panel" id="detailPanel"></div>
+    </div>
+
   </div>
+
   <div class="car-dots" id="carDots"></div>
 </section>
 
 <section class="forno" id="sobre">
+  <div class="forno-visual" id="fornoVisual" aria-hidden="true">🔥</div>
   <div class="forno-text">
-    <h2 class="section-title">O forno</h2>
-    <p>Forno a lenha, massa de longa fermentação (48h) e ingredientes selecionados todos os dias. Cada pizza assa em até 90 segundos, no ponto certo entre crocante e macia.</p>
-    <ul class="forno-list">
-      <li>🔥 Forno a lenha a 450°C</li>
-      <li>🌾 Farinha 00 italiana</li>
-      <li>🧀 Mussarela de búfala fresca</li>
-      <li>🍅 Molho de tomate San Marzano</li>
-    </ul>
+    <h2 class="section-title section-title-left">O forno</h2>
+    <p>Forno a lenha, massa de longa fermentação e ingredientes selecionados todos os dias. Cada pizza assa no ponto certo entre crocante e macia.</p>
+    <div class="forno-stats">
+      <div class="stat"><strong>450°</strong><span>graus</span></div>
+      <div class="stat"><strong>90</strong><span>segundos</span></div>
+      <div class="stat"><strong>48</strong><span>horas de massa</span></div>
+    </div>
   </div>
-  <div class="forno-visual" aria-hidden="true">🔥</div>
 </section>
 
 <section class="menu-full" id="menu-completo">
-  <h2 class="section-title">Carta completa</h2>
+  <h2 class="section-title">Tudo o que sai do forno</h2>
+  <p class="section-sub">A carta inteira, sem precisar girar.</p>
   <div class="menu-groups" id="menuGroups"></div>
 </section>
 
 <section class="reservas" id="reservas">
-  <h2 class="section-title">Reservar mesa</h2>
-  <p class="section-sub">Preencha e envie — cai direto no WhatsApp da pizzaria.</p>
+  <div class="reservas-text">
+    <h2 class="section-title section-title-left">Mesa para hoje à noite?</h2>
+    <p class="res-horario">Aberto de terça a domingo<br><strong>18:00 – 23:30</strong></p>
+    <p class="res-endereco">📍 Rua Exemplo, 123 — Ilha Comprida, SP</p>
+    <p class="res-qr-note">Na mesa, basta ler o QR code com a câmera do celular — sem baixar app.</p>
+  </div>
   <form class="res-form" id="resForm">
-    <div class="field">
-      <label for="resNome">Nome</label>
-      <input type="text" id="resNome" required placeholder="Seu nome">
-    </div>
     <div class="field-row">
       <div class="field">
         <label for="resData">Data</label>
@@ -84,6 +103,10 @@
     <div class="field">
       <label for="resPessoas">Pessoas</label>
       <input type="number" id="resPessoas" min="1" max="20" value="2" required>
+    </div>
+    <div class="field">
+      <label for="resNome">Nome</label>
+      <input type="text" id="resNome" required placeholder="Seu nome">
     </div>
     <button type="submit" class="btn btn-accent btn-lg">Reservar no WhatsApp</button>
   </form>
@@ -103,10 +126,8 @@
   <button class="btn btn-accent" id="cartSend">Enviar pedido no WhatsApp</button>
 </div>
 
-<!-- Modal de detalhes da pizza -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-card" id="modalCard"></div>
-</div>
+<!-- Toast de confirmação -->
+<div class="toast" id="toast"></div>
 
 <script src="script.js"></script>
 </body>
