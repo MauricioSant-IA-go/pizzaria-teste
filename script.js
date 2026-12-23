@@ -155,37 +155,50 @@ function spinPlateTo(newIndex, oldIndex) {
   if (wheelPlate) wheelPlate.style.transform = `rotate(${plateRotation}deg)`;
 }
 
-function renderWheel() {
-  wheelTrack.innerHTML = "";
+// Mostra só a pizza atual, em cima da mesa. Ao trocar (dir=1 próxima,
+// dir=-1 anterior), a pizza velha desliza pra um lado e some, a nova entra
+// do lado oposto — como se a mesa tivesse girado e trazido a próxima pizza.
+function renderPizzaSwap(dir) {
+  const item = CARDAPIO[wheelIndex];
+  const outgoing = wheelTrack.querySelector(".wheel-pizza");
 
-  CARDAPIO.forEach((item, i) => {
-    const wrap = document.createElement("div");
-    wrap.className = "wheel-pizza";
-    wrap.appendChild(buildPizzaDisc(item));
+  const wrap = document.createElement("div");
+  wrap.className = "wheel-pizza";
+  wrap.appendChild(buildPizzaDisc(item));
+  wrap.querySelector(".pizza-disc").addEventListener("click", () => openDetail(item.id));
 
-    // posição relativa ao item ativo: -1 (anterior), 0 (atual), 1 (próximo), etc.
-    let rel = i - wheelIndex;
-    // aproxima para o caminho mais curto (efeito de roda contínua)
-    if (rel > CARDAPIO.length / 2) rel -= CARDAPIO.length;
-    if (rel < -CARDAPIO.length / 2) rel += CARDAPIO.length;
-
-    const offsetPx = rel * 130;
-    let scale = 1, opacity = 1;
-    if (rel === 0) { scale = 1; opacity = 1; }
-    else if (Math.abs(rel) === 1) { scale = 0.68; opacity = 0.55; }
-    else { scale = 0.5; opacity = 0; }
-
-    wrap.style.transform = `translateX(${offsetPx}px) scale(${scale})`;
-    wrap.style.opacity = opacity;
-    wrap.style.zIndex = rel === 0 ? 5 : 1;
-
-    wrap.querySelector(".pizza-disc").addEventListener("click", () => {
-      if (rel === 0) openDetail(item.id);
-      else goTo(i);
-    });
-
+  if (!outgoing || !dir) {
+    // primeira renderização (ou popup reabrindo a mesma pizza): sem animação
+    wheelTrack.innerHTML = "";
+    wrap.style.transform = "translateX(0) scale(1)";
+    wrap.style.opacity = "1";
     wheelTrack.appendChild(wrap);
+    return;
+  }
+
+  // nova pizza entra do lado pro qual a mesa está girando
+  wrap.style.transform = `translateX(${dir > 0 ? 170 : -170}px) scale(0.8)`;
+  wrap.style.opacity = "0";
+  wrap.style.zIndex = "5";
+  wheelTrack.appendChild(wrap);
+
+  // força o navegador a aplicar o estado inicial antes de animar
+  void wrap.offsetWidth;
+
+  outgoing.style.zIndex = "1";
+  outgoing.style.transform = `translateX(${dir > 0 ? -170 : 170}px) scale(0.8)`;
+  outgoing.style.opacity = "0";
+
+  requestAnimationFrame(() => {
+    wrap.style.transform = "translateX(0) scale(1)";
+    wrap.style.opacity = "1";
   });
+
+  setTimeout(() => outgoing.remove(), 480);
+}
+
+function renderWheel(dir) {
+  renderPizzaSwap(dir);
 
   const atual = CARDAPIO[wheelIndex];
   wheelBasicInfo.innerHTML = `
@@ -201,24 +214,30 @@ function renderWheel() {
   ).join("");
 }
 
-function goTo(i) {
+function goTo(i, dir) {
   if (expandedId) closeDetail();
   const novo = (i + CARDAPIO.length) % CARDAPIO.length;
+  if (dir === undefined) {
+    let step = novo - wheelIndex;
+    if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
+    if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
+    dir = step >= 0 ? 1 : -1;
+  }
   spinPlateTo(novo, wheelIndex);
   wheelIndex = novo;
-  renderWheel();
+  renderWheel(dir);
 }
 
-document.getElementById("prevBtn").addEventListener("click", () => goTo(wheelIndex - 1));
-document.getElementById("nextBtn").addEventListener("click", () => goTo(wheelIndex + 1));
+document.getElementById("prevBtn").addEventListener("click", () => goTo(wheelIndex - 1, -1));
+document.getElementById("nextBtn").addEventListener("click", () => goTo(wheelIndex + 1, 1));
 
 // swipe no celular
 let touchStartX = 0;
 document.getElementById("wheelView").addEventListener("touchstart", (e) => touchStartX = e.touches[0].clientX);
 document.getElementById("wheelView").addEventListener("touchend", (e) => {
   const diff = e.changedTouches[0].clientX - touchStartX;
-  if (diff > 40) goTo(wheelIndex - 1);
-  if (diff < -40) goTo(wheelIndex + 1);
+  if (diff > 40) goTo(wheelIndex - 1, -1);
+  if (diff < -40) goTo(wheelIndex + 1, 1);
 });
 
 // ===== POP-UP (toque na pizza) — aparece ao lado da imagem, sem trocar de tela =====
