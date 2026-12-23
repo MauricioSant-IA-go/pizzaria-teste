@@ -1,17 +1,17 @@
 // ===== CONFIGURAÇÃO DA PIZZARIA =====
 // Troque pelo WhatsApp real da pizzaria (código do país + DDD + número, só dígitos)
 const WHATSAPP_NUMERO = "5513999999999";
-const NOME_PIZZARIA = "Forno di Pietra";
+const NOME_PIZZARIA = "Pizzaria SUA PIZZA";
 
 // ===== CARDÁPIO =====
-// "sauce"/"cheese"/"toppings" geram o desenho da pizza em CSS (sem depender de fotos externas,
-// evitando problemas de direitos autorais e de hospedagem de imagens de terceiros).
-// Numa pizzaria real, basta trocar a função buildPizzaDisc() por uma <img> com a foto do prato.
-// Cada item de "toppings" é só o TIPO do ingrediente (ex.: "basil", "pepperoni"); a posição de
-// cada um na pizza é calculada automaticamente (ver placeToppings), espalhando de forma natural.
+// Cada item tem "foto" (foto real da pizza, usada na roda e no detalhe) e também
+// "sauce"/"cheese"/"toppings" como fallback — se "foto" não carregar ou for removida,
+// basta apagar o campo "foto" que a pizza volta a ser desenhada em CSS.
+// Numa pizzaria real, troque a URL de "foto" pela foto do prato da própria casa.
 const CARDAPIO = [
   {
     id: "marinara",
+    foto: "https://images.pexels.com/photos/34775818/pexels-photo-34775818.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Marinara",
     categoria: "Tradicionais",
     desc: "A mais antiga de Nápoles. Sem queijo: tomate, alho e azeite bom.",
@@ -24,6 +24,7 @@ const CARDAPIO = [
   },
   {
     id: "margherita",
+    foto: "https://images.pexels.com/photos/35068608/pexels-photo-35068608.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Margherita",
     categoria: "Tradicionais",
     desc: "Clássica com mussarela de búfala e manjericão fresco.",
@@ -37,6 +38,7 @@ const CARDAPIO = [
   },
   {
     id: "funghi-tartufo",
+    foto: "https://images.pexels.com/photos/11432059/pexels-photo-11432059.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Funghi e Tartufo",
     categoria: "Especiais",
     desc: "Base branca de creme de trufa, cogumelos de temporada e lascas de parmesão.",
@@ -50,6 +52,7 @@ const CARDAPIO = [
   },
   {
     id: "diavola",
+    foto: "https://images.pexels.com/photos/11176612/pexels-photo-11176612.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Diavola",
     categoria: "Especiais",
     desc: "Para quem gosta de um calor a mais na massa.",
@@ -63,6 +66,7 @@ const CARDAPIO = [
   },
   {
     id: "quatro-queijos",
+    foto: "https://images.pexels.com/photos/30737921/pexels-photo-30737921.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Quattro Formaggi",
     categoria: "Especiais",
     desc: "Mussarela, gorgonzola, parmesão e provolone.",
@@ -76,6 +80,7 @@ const CARDAPIO = [
   },
   {
     id: "nutella",
+    foto: "https://images.pexels.com/photos/32592728/pexels-photo-32592728.jpeg?auto=compress&cs=tinysrgb&w=800",
     nome: "Nutella com Morango",
     categoria: "Doces",
     desc: "Massa crocante, nutella quente e morangos frescos.",
@@ -143,6 +148,19 @@ function buildPizzaDisc(item) {
   div.className = "pizza-disc" + (item.comQueijo ? " com-queijo" : "");
   div.style.setProperty("--sauce", item.sauce);
   if (item.cheese) div.style.setProperty("--cheese", item.cheese);
+
+  // Foto real da pizza (banco de imagens livre). Numa pizzaria real, troque "item.foto"
+  // pela foto própria do prato — o layout já está pronto pra isso.
+  if (item.foto) {
+    const img = document.createElement("img");
+    img.src = item.foto;
+    img.alt = item.nome;
+    img.loading = "lazy";
+    img.className = "pizza-foto";
+    div.appendChild(img);
+    return div;
+  }
+
   item.toppings.forEach((type, i) => div.appendChild(buildTopping(type, i)));
   return div;
 }
