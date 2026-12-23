@@ -117,7 +117,9 @@ function buildTopping(type, index) {
 
 function buildPizzaDisc(item) {
   const div = document.createElement("div");
-  div.className = "pizza-disc" + (item.comQueijo ? " com-queijo" : "");
+  // as "bolinhas" de queijo desenhadas em CSS (.com-queijo) são só pro fallback
+  // sem foto — numa pizza com foto real elas ficavam flutuando por cima da imagem.
+  div.className = "pizza-disc" + (!item.foto && item.comQueijo ? " com-queijo" : "");
   div.style.setProperty("--sauce", item.sauce);
   if (item.cheese) div.style.setProperty("--cheese", item.cheese);
 
@@ -138,61 +140,61 @@ function buildPizzaDisc(item) {
   return div;
 }
 
-// ===== RODA (WHEEL) =====
+// ===== RODA (WHEEL) — mesa giratória com as pizzas lado a lado na borda,
+// como um carrossel visto de cima. É a MESA que gira: todas as pizzas já
+// estão na tela, só trocam de posição/tamanho quando se avança. =====
 const wheelTrack = document.getElementById("wheelTrack");
-const wheelPlate = document.getElementById("wheelPlate");
 const wheelInfo = document.getElementById("wheelInfo");
 const carDots = document.getElementById("carDots");
 
-// a mesa de madeira gira de verdade por baixo das pizzas, como a mesa giratória do vídeo.
-let plateRotation = 0;
-function spinPlateTo(newIndex, oldIndex) {
-  let step = newIndex - oldIndex;
-  if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
-  if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
-  plateRotation -= step * (360 / CARDAPIO.length);
-  if (wheelPlate) wheelPlate.style.transform = `rotate(${plateRotation}deg)`;
+const N = CARDAPIO.length;
+let visualOffset = 0; // nº de "passos" que a mesa já girou (só acumula, nunca reseta)
+
+// um slot por pizza, todos já criados — a troca é só de posição/escala, nunca de conteúdo
+const wheelSlots = CARDAPIO.map((item, i) => {
+  const slot = document.createElement("div");
+  slot.className = "wheel-pizza-slot";
+  slot.appendChild(buildPizzaDisc(item));
+  slot.addEventListener("click", () => {
+    if (i === wheelIndex) return;
+    let delta = i - wheelIndex;
+    if (delta > N / 2) delta -= N;
+    if (delta < -N / 2) delta += N;
+    goToStep(delta);
+  });
+  wheelTrack.appendChild(slot);
+  return slot;
+});
+
+// posiciona as pizzas na borda da mesa (elipse vista de cima). A pizza em
+// destaque fica na frente, bem maior — é o produto, tem que chamar atenção —
+// e as outras continuam visíveis, menores, do outro lado da mesa.
+function positionWheelSlots() {
+  const cx = 50, cy = 50; // centro do palco, em %
+  const rx = 33, ry = 31; // "raio" da borda da mesa onde as pizzas ficam, em %
+
+  wheelSlots.forEach((slot, i) => {
+    const angleDeg = (i - visualOffset) * (360 / N);
+    const theta = (angleDeg * Math.PI) / 180;
+    const x = cx + rx * Math.sin(theta);
+    const y = cy + ry * Math.cos(theta);
+    const depth = Math.cos(theta); // 1 = na frente (destaque), -1 = do outro lado da mesa
+
+    const scale = 0.5 + 0.85 * ((depth + 1) / 2);
+    const opacity = 0.45 + 0.55 * ((depth + 1) / 2);
+
+    slot.style.left = x + "%";
+    slot.style.top = y + "%";
+    slot.style.transform = `translate(-50%,-50%) scale(${scale})`;
+    slot.style.opacity = String(opacity);
+    slot.style.zIndex = String(Math.round(depth * 100) + 100);
+  });
 }
 
-// Mostra só a pizza atual, em cima da mesa. Ao trocar (dir=1 próxima,
-// dir=-1 anterior), a pizza velha encolhe e desliza pra um canto enquanto
-// some, a nova entra maior do canto oposto — como no vídeo de referência.
-function renderPizzaSwap(dir) {
-  const item = CARDAPIO[wheelIndex];
-  const outgoing = wheelTrack.querySelector(".wheel-pizza");
-
-  const wrap = document.createElement("div");
-  wrap.className = "wheel-pizza";
-  wrap.appendChild(buildPizzaDisc(item));
-
-  if (!outgoing || !dir) {
-    // primeira renderização: sem animação
-    wheelTrack.innerHTML = "";
-    wrap.style.transform = "translate(0,0) scale(1)";
-    wrap.style.opacity = "1";
-    wheelTrack.appendChild(wrap);
-    return;
-  }
-
-  // a pizza nova entra maior, de um canto na diagonal (como a mesa "girando")
-  wrap.style.transform = `translate(${dir > 0 ? 60 : -60}px, ${dir > 0 ? -45 : 45}px) scale(0.55)`;
-  wrap.style.opacity = "0";
-  wrap.style.zIndex = "5";
-  wheelTrack.appendChild(wrap);
-
-  // força o navegador a aplicar o estado inicial antes de animar
-  void wrap.offsetWidth;
-
-  outgoing.style.zIndex = "1";
-  outgoing.style.transform = `translate(${dir > 0 ? -60 : 60}px, ${dir > 0 ? 45 : -45}px) scale(0.55)`;
-  outgoing.style.opacity = "0";
-
-  requestAnimationFrame(() => {
-    wrap.style.transform = "translate(0,0) scale(1)";
-    wrap.style.opacity = "1";
-  });
-
-  setTimeout(() => outgoing.remove(), 480);
+function goToStep(steps) {
+  wheelIndex = ((wheelIndex + steps) % N + N) % N;
+  visualOffset += steps;
+  renderWheel();
 }
 
 // ===== PAINEL FIXO DE INFORMAÇÕES (sempre visível, como no vídeo) =====
@@ -263,8 +265,8 @@ function renderInfoContent() {
   });
 }
 
-function renderWheel(dir) {
-  renderPizzaSwap(dir);
+function renderWheel() {
+  positionWheelSlots();
   renderInfo();
 
   carDots.innerHTML = CARDAPIO.map((_, i) =>
@@ -272,29 +274,16 @@ function renderWheel(dir) {
   ).join("");
 }
 
-function goTo(i, dir) {
-  const novo = (i + CARDAPIO.length) % CARDAPIO.length;
-  if (dir === undefined) {
-    let step = novo - wheelIndex;
-    if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
-    if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
-    dir = step >= 0 ? 1 : -1;
-  }
-  spinPlateTo(novo, wheelIndex);
-  wheelIndex = novo;
-  renderWheel(dir);
-}
-
-document.getElementById("prevBtn").addEventListener("click", () => goTo(wheelIndex - 1, -1));
-document.getElementById("nextBtn").addEventListener("click", () => goTo(wheelIndex + 1, 1));
+document.getElementById("prevBtn").addEventListener("click", () => goToStep(-1));
+document.getElementById("nextBtn").addEventListener("click", () => goToStep(1));
 
 // swipe no celular
 let touchStartX = 0;
 document.getElementById("wheelView").addEventListener("touchstart", (e) => touchStartX = e.touches[0].clientX);
 document.getElementById("wheelView").addEventListener("touchend", (e) => {
   const diff = e.changedTouches[0].clientX - touchStartX;
-  if (diff > 40) goTo(wheelIndex - 1, -1);
-  if (diff < -40) goTo(wheelIndex + 1, 1);
+  if (diff > 40) goToStep(-1);
+  if (diff < -40) goToStep(1);
 });
 
 // ===== TOAST =====
