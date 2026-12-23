@@ -4,8 +4,11 @@ const WHATSAPP_NUMERO = "5513999999999";
 const NOME_PIZZARIA = "Forno di Pietra";
 
 // ===== CARDÁPIO =====
-// "sauce" e "toppings" geram o desenho da pizza em CSS (sem depender de fotos externas).
-// Numa pizzaria real, basta trocar o .pizza-disc por uma <img> com a foto do prato.
+// "sauce"/"cheese"/"toppings" geram o desenho da pizza em CSS (sem depender de fotos externas,
+// evitando problemas de direitos autorais e de hospedagem de imagens de terceiros).
+// Numa pizzaria real, basta trocar a função buildPizzaDisc() por uma <img> com a foto do prato.
+// Cada item de "toppings" é só o TIPO do ingrediente (ex.: "basil", "pepperoni"); a posição de
+// cada um na pizza é calculada automaticamente (ver placeToppings), espalhando de forma natural.
 const CARDAPIO = [
   {
     id: "marinara",
@@ -14,11 +17,8 @@ const CARDAPIO = [
     desc: "A mais antiga de Nápoles. Sem queijo: tomate, alho e azeite bom.",
     precoBase: 39.90,
     sauce: "#b4341f",
-    toppings: [
-      { color: "#2f6b2f", top: "20%", left: "30%", size: 10 },
-      { color: "#2f6b2f", top: "55%", left: "65%", size: 9 },
-      { color: "#2f6b2f", top: "70%", left: "35%", size: 8 }
-    ],
+    comQueijo: false,
+    toppings: ["rucula", "rucula", "oliveoil", "rucula"],
     ingredientes: ["Molho San Marzano", "Alho", "Orégano", "Azeite extra virgem"],
     alergenos: ["Pode conter traços de glúten"]
   },
@@ -29,13 +29,9 @@ const CARDAPIO = [
     desc: "Clássica com mussarela de búfala e manjericão fresco.",
     precoBase: 44.90,
     sauce: "#b4341f",
-    toppings: [
-      { color: "#fff6e6", top: "25%", left: "25%", size: 26 },
-      { color: "#fff6e6", top: "50%", left: "60%", size: 22 },
-      { color: "#fff6e6", top: "70%", left: "30%", size: 18 },
-      { color: "#2f6b2f", top: "30%", left: "55%", size: 10 },
-      { color: "#2f6b2f", top: "65%", left: "65%", size: 9 }
-    ],
+    cheese: "#fbf3df",
+    comQueijo: true,
+    toppings: ["basil", "basil", "basil", "oliveoil"],
     ingredientes: ["Molho de tomate", "Mussarela de búfala", "Manjericão fresco", "Azeite"],
     alergenos: ["Glúten", "Lactose"]
   },
@@ -46,12 +42,9 @@ const CARDAPIO = [
     desc: "Base branca de creme de trufa, cogumelos de temporada e lascas de parmesão.",
     precoBase: 69.90,
     sauce: "#d8c9a3",
-    toppings: [
-      { color: "#6b4a2f", top: "25%", left: "35%", size: 18 },
-      { color: "#6b4a2f", top: "55%", left: "60%", size: 20 },
-      { color: "#6b4a2f", top: "65%", left: "30%", size: 14 },
-      { color: "#efe7d3", top: "35%", left: "60%", size: 10 }
-    ],
+    cheese: "#f3ecd8",
+    comQueijo: true,
+    toppings: ["mushroom", "mushroom", "mushroom", "truffle", "parmesan", "rucula"],
     ingredientes: ["Creme de trufa", "Cogumelos frescos", "Parmesão 24 meses", "Rúcula"],
     alergenos: ["Glúten", "Lactose"]
   },
@@ -62,12 +55,9 @@ const CARDAPIO = [
     desc: "Para quem gosta de um calor a mais na massa.",
     precoBase: 54.90,
     sauce: "#b4341f",
-    toppings: [
-      { color: "#7a1f1f", top: "22%", left: "30%", size: 16 },
-      { color: "#7a1f1f", top: "40%", left: "60%", size: 16 },
-      { color: "#7a1f1f", top: "60%", left: "35%", size: 16 },
-      { color: "#7a1f1f", top: "65%", left: "62%", size: 14 }
-    ],
+    cheese: "#f6e2ab",
+    comQueijo: true,
+    toppings: ["calabresa", "calabresa", "calabresa", "calabresa", "oliveoil"],
     ingredientes: ["Molho de tomate", "Mussarela", "Calabresa picante", "Pimenta calabresa"],
     alergenos: ["Glúten", "Lactose"]
   },
@@ -78,11 +68,9 @@ const CARDAPIO = [
     desc: "Mussarela, gorgonzola, parmesão e provolone.",
     precoBase: 59.90,
     sauce: "#e8dcb8",
-    toppings: [
-      { color: "#3d5a80", top: "30%", left: "35%", size: 14 },
-      { color: "#fff6e6", top: "55%", left: "60%", size: 18 },
-      { color: "#f1c40f", top: "65%", left: "30%", size: 12 }
-    ],
+    cheese: "#f6ecc8",
+    comQueijo: true,
+    toppings: ["gorgonzola", "provolone", "parmesan", "gorgonzola"],
     ingredientes: ["Mussarela", "Gorgonzola", "Parmesão", "Provolone"],
     alergenos: ["Glúten", "Lactose"]
   },
@@ -93,11 +81,8 @@ const CARDAPIO = [
     desc: "Massa crocante, nutella quente e morangos frescos.",
     precoBase: 42.90,
     sauce: "#4a2c1d",
-    toppings: [
-      { color: "#c0392b", top: "25%", left: "30%", size: 14 },
-      { color: "#c0392b", top: "55%", left: "62%", size: 14 },
-      { color: "#c0392b", top: "68%", left: "35%", size: 12 }
-    ],
+    comQueijo: false,
+    toppings: ["strawberry", "strawberry", "strawberry", "nutella-drizzle", "nutella-drizzle"],
     ingredientes: ["Massa de pizza", "Nutella", "Morangos frescos", "Açúcar de confeiteiro"],
     alergenos: ["Glúten", "Lactose", "Avelã"]
   }
@@ -126,29 +111,58 @@ function fmt(v) {
   return "R$ " + v.toFixed(2).replace(".", ",");
 }
 
-// ===== DESENHO DA PIZZA (CSS) =====
+// ===== DESENHO DA PIZZA (CSS, sem fotos externas) =====
+// Tamanho padrão (em px) de cada tipo de ingrediente, pensado pra parecer o mais "de verdade" possível.
+const TOPPING_SIZE = {
+  basil: 15, pepperoni: 19, calabresa: 17, mushroom: 16, tomato: 14,
+  parmesan: 11, provolone: 13, gorgonzola: 15, truffle: 12, rucula: 11,
+  strawberry: 16, "nutella-drizzle": 22, oliveoil: 26
+};
+
+function buildTopping(type, index) {
+  const span = document.createElement("span");
+  span.className = `topping t-${type}`;
+  const size = TOPPING_SIZE[type] || 14;
+  span.style.width = size + "px";
+  span.style.height = size + "px";
+
+  // distribuição em espiral com "ângulo dourado": parece espalhado à mão, não em grade.
+  const angle = index * 137.5;
+  const radius = 14 + ((index * 9) % 26); // varia o raio para não formar anéis perfeitos
+  const rad = (angle * Math.PI) / 180;
+  const topPct = 50 + radius * Math.sin(rad);
+  const leftPct = 50 + radius * Math.cos(rad);
+  span.style.top = topPct + "%";
+  span.style.left = leftPct + "%";
+  span.style.transform = `translate(-50%,-50%) rotate(${(angle * 2.3) % 360}deg)`;
+  return span;
+}
+
 function buildPizzaDisc(item) {
   const div = document.createElement("div");
-  div.className = "pizza-disc";
+  div.className = "pizza-disc" + (item.comQueijo ? " com-queijo" : "");
   div.style.setProperty("--sauce", item.sauce);
-  item.toppings.forEach(t => {
-    const dot = document.createElement("span");
-    dot.className = "topping";
-    dot.style.background = t.color;
-    dot.style.width = t.size + "px";
-    dot.style.height = t.size + "px";
-    dot.style.top = t.top;
-    dot.style.left = t.left;
-    div.appendChild(dot);
-  });
+  if (item.cheese) div.style.setProperty("--cheese", item.cheese);
+  item.toppings.forEach((type, i) => div.appendChild(buildTopping(type, i)));
   return div;
 }
 
 // ===== RODA (WHEEL) =====
 const wheelTrack = document.getElementById("wheelTrack");
+const wheelPlate = document.getElementById("wheelPlate");
 const wheelBasicInfo = document.getElementById("wheelBasicInfo");
 const carDots = document.getElementById("carDots");
 const carHint = document.getElementById("carHint");
+
+// a mesa de madeira gira de verdade por baixo das pizzas, como a mesa giratória do vídeo.
+let plateRotation = 0;
+function spinPlateTo(newIndex, oldIndex) {
+  let step = newIndex - oldIndex;
+  if (step > CARDAPIO.length / 2) step -= CARDAPIO.length;
+  if (step < -CARDAPIO.length / 2) step += CARDAPIO.length;
+  plateRotation -= step * (360 / CARDAPIO.length);
+  if (wheelPlate) wheelPlate.style.transform = `rotate(${plateRotation}deg)`;
+}
 
 function renderWheel() {
   wheelTrack.innerHTML = "";
@@ -197,7 +211,9 @@ function renderWheel() {
 }
 
 function goTo(i) {
-  wheelIndex = (i + CARDAPIO.length) % CARDAPIO.length;
+  const novo = (i + CARDAPIO.length) % CARDAPIO.length;
+  spinPlateTo(novo, wheelIndex);
+  wheelIndex = novo;
   renderWheel();
 }
 

@@ -140,13 +140,23 @@ ul{list-style:none;}
 .wheel-plate{
   position:absolute;
   top:50%;left:50%;
-  width:280px;height:280px;
-  transform:translate(-50%,-50%);
+  width:300px;height:300px;
+  margin:-150px 0 0 -150px;
   border-radius:50%;
   background:
-    repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.12) 0 2px, transparent 2px 10px),
-    radial-gradient(circle at 40% 35%, var(--wood-1), var(--wood-2) 75%);
-  box-shadow:inset 0 0 40px rgba(0,0,0,0.6), 0 20px 40px rgba(0,0,0,0.5);
+    repeating-conic-gradient(from 0deg, rgba(0,0,0,0.16) 0deg 1.2deg, rgba(255,255,255,0.03) 1.2deg 2.4deg),
+    radial-gradient(circle at 38% 32%, var(--wood-1), var(--wood-2) 70%, #2c1a0e 100%);
+  box-shadow:inset 0 0 46px rgba(0,0,0,0.65), inset 0 0 0 10px rgba(0,0,0,0.25), 0 20px 40px rgba(0,0,0,0.5);
+  transition:transform 1s cubic-bezier(.22,.85,.3,1);
+  will-change:transform;
+}
+.wheel-plate::before{
+  /* aro externo do prato/mesa, como na mesa giratória do vídeo */
+  content:"";
+  position:absolute;inset:6%;
+  border-radius:50%;
+  border:2px solid rgba(0,0,0,0.35);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.04) inset;
 }
 .wheel-track{
   position:relative;
@@ -161,26 +171,102 @@ ul{list-style:none;}
   width:150px;height:150px;
   margin:-75px 0 0 -75px;
   transition:transform .45s cubic-bezier(.22,.85,.4,1), opacity .45s ease;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,0.55));
+}
+/* prato escuro onde a pizza fica, igual ao vídeo (disco preto sobre a mesa de madeira) */
+.wheel-pizza::before{
+  content:"";
+  position:absolute;inset:-10%;
+  border-radius:50%;
+  background:radial-gradient(circle at 42% 38%, #262220, #121010 72%);
+  box-shadow:0 8px 20px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.04);
 }
 .pizza-disc{
   position:relative;
   width:100%;height:100%;
   border-radius:50%;
-  background:radial-gradient(circle at 50% 45%, #e8b25f 0%, #d79a3c 38%, #a9641f 70%, #7a4615 100%);
-  box-shadow:0 10px 24px rgba(0,0,0,0.55), inset 0 0 0 6px rgba(255,255,255,0.05);
+  /* massa/borda assada com variação de cor, tipo foto real */
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,0.10), transparent 30%),
+    radial-gradient(circle at 70% 78%, rgba(0,0,0,0.22), transparent 35%),
+    radial-gradient(circle at 50% 50%, var(--sauce) 0 44%, transparent 45%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(120,70,30,0.0) 0 2px, rgba(90,50,20,0.10) 2px 4px),
+    radial-gradient(circle at 46% 42%, #f0c074 0%, #dca04a 46%, #b9752b 78%, #7c4a1d 100%);
+  box-shadow:0 10px 22px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,0,0,0.25);
   overflow:hidden;
   cursor:pointer;
 }
-.pizza-disc::before{
+/* "queijo derretido" por cima do molho: manchas, não uma camada sólida (deixa o molho aparecer) */
+.pizza-disc.com-queijo::after{
   content:"";
-  position:absolute;inset:10%;
+  position:absolute;inset:12%;
   border-radius:50%;
-  background:var(--sauce, #b4341f);
+  background:
+    radial-gradient(circle at 28% 26%, var(--cheese, #f6e2ab) 0 13%, transparent 15%),
+    radial-gradient(circle at 62% 20%, var(--cheese, #f6e2ab) 0 10%, transparent 12%),
+    radial-gradient(circle at 74% 56%, var(--cheese, #f6e2ab) 0 14%, transparent 16%),
+    radial-gradient(circle at 42% 60%, var(--cheese, #f6e2ab) 0 15%, transparent 17%),
+    radial-gradient(circle at 24% 72%, var(--cheese, #f6e2ab) 0 11%, transparent 13%),
+    radial-gradient(circle at 60% 82%, var(--cheese, #f6e2ab) 0 9%, transparent 11%);
   opacity:0.9;
+  mix-blend-mode:normal;
 }
 .topping{
   position:absolute;
+  transform:translate(-50%,-50%);
+}
+.topping.t-basil{
+  background:linear-gradient(135deg,#4c8c3f,#255a26);
+  border-radius:0% 100% 0% 100%;
+  box-shadow:inset -2px -2px 3px rgba(0,0,0,0.3);
+}
+.topping.t-pepperoni, .topping.t-calabresa{
   border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #d35b3f, #a3301c 60%, #6e1c10 100%);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,0.25), inset 2px 2px 3px rgba(255,180,140,0.25);
+}
+.topping.t-calabresa{background:radial-gradient(circle at 34% 30%, #8a2b1f, #5c1810 65%, #3a0f0a 100%);}
+.topping.t-mushroom{
+  background:radial-gradient(circle at 38% 32%, #e3d2ac, #a9835a 70%, #7a5c3c 100%);
+  border-radius:42% 58% 54% 46%/58% 42% 58% 42%;
+}
+.topping.t-tomato{
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 32%, #ef6c4f, #c0392b 65%, #7f2317 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,0.08);
+}
+.topping.t-parmesan, .topping.t-provolone{
+  background:#f3ead0;
+  opacity:0.88;
+  border-radius:30% 70% 60% 40%/40% 60% 40% 60%;
+}
+.topping.t-provolone{background:#f1d58a;}
+.topping.t-gorgonzola{
+  background:radial-gradient(circle at 40% 40%, #eef0e0 0%, #eef0e0 55%, #9fb3c8 72%, #6f88a3 100%);
+  border-radius:40% 60% 55% 45%/55% 45% 60% 40%;
+}
+.topping.t-truffle{
+  background:linear-gradient(120deg,#3a2c22,#1d140f);
+  border-radius:45% 55% 60% 40%/60% 40% 55% 45%;
+  opacity:0.9;
+}
+.topping.t-rucula{
+  background:linear-gradient(135deg,#6fae4f,#3f7d3f);
+  border-radius:10% 90% 10% 90%;
+}
+.topping.t-strawberry{
+  background:radial-gradient(circle at 36% 30%, #f06a7a, #c6273f 65%, #85122a 100%);
+  border-radius:50% 50% 50% 4%;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);
+}
+.topping.t-nutella-drizzle{
+  background:linear-gradient(90deg,#3c2314,#1e120a);
+  border-radius:40%;
+  opacity:0.85;
+}
+.topping.t-oliveoil{
+  background:radial-gradient(circle,#c99b4a,transparent 70%);
+  opacity:0.5;
 }
 
 .car-arrow{
@@ -228,9 +314,20 @@ ul{list-style:none;}
   position:relative;
   height:220px;
   display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 40%, var(--wood-1), var(--wood-2) 80%);
+  background:
+    repeating-conic-gradient(from 0deg, rgba(0,0,0,0.14) 0deg 1.2deg, rgba(255,255,255,0.03) 1.2deg 2.4deg),
+    radial-gradient(circle at 42% 36%, var(--wood-1), var(--wood-2) 75%, #2c1a0e 100%);
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.5);
 }
-.detail-visual .pizza-disc{width:170px;height:170px;}
+.detail-visual::before{
+  content:"";
+  width:190px;height:190px;
+  border-radius:50%;
+  position:absolute;
+  background:radial-gradient(circle at 42% 38%, #262220, #121010 72%);
+  box-shadow:0 8px 20px rgba(0,0,0,0.5);
+}
+.detail-visual .pizza-disc{width:170px;height:170px;position:relative;z-index:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.5));}
 
 .detail-panel{
   padding:1.4rem 1.4rem 1.6rem;
